@@ -15,6 +15,8 @@ import type { ApiPersonaleFinance } from '@/shared/ipc';
 interface ContestoArchivio {
   archivio: Archivio;
   percorso: string;
+  /** Versione dell'app. */
+  versioneApp: string;
   api: ApiPersonaleFinance;
   /** Avviso del caricamento (es. file ripristinato da backup). */
   avviso?: string;
@@ -41,6 +43,7 @@ export function ArchivioProvider({ children }: { children: ReactNode }) {
   const api = useMemo(() => ottieniApi(), []);
   const [archivio, setArchivio] = useState<Archivio | null>(null);
   const [percorso, setPercorso] = useState('');
+  const [versioneApp, setVersioneApp] = useState('');
   const [avviso, setAvviso] = useState<string | undefined>();
   const [erroreCaricamento, setErroreCaricamento] = useState<string | undefined>();
   const [erroreSalvataggio, setErroreSalvataggio] = useState<string | undefined>();
@@ -56,6 +59,7 @@ export function ArchivioProvider({ children }: { children: ReactNode }) {
         riferimento.current = info.archivio;
         setArchivio(info.archivio);
         setPercorso(info.percorso);
+        setVersioneApp(info.versioneApp);
         setAvviso(info.avviso);
       })
       .catch((e: unknown) => {
@@ -113,6 +117,7 @@ export function ArchivioProvider({ children }: { children: ReactNode }) {
       value={{
         archivio,
         percorso,
+        versioneApp,
         api,
         avviso,
         chiudiAvviso: () => setAvviso(undefined),

@@ -14,6 +14,8 @@ export interface InfoCaricamento {
   archivio: Archivio;
   percorso: string;
   avviso?: string;
+  /** Versione dell'app (dal tag della release). */
+  versioneApp: string;
 }
 
 export type EsitoSalvataggio = { ok: true } | { ok: false; errore: string };

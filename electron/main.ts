@@ -89,7 +89,12 @@ async function caricaDaDisco(): Promise<InfoCaricamento> {
   try {
     const esito = await caricaArchivio(percorsoFile);
     if (!config.percorsoFile) await scriviConfig(cartellaConfig(), { percorsoFile });
-    return { archivio: esito.archivio, percorso: percorsoFile, avviso: esito.avviso };
+    return {
+      archivio: esito.archivio,
+      percorso: percorsoFile,
+      avviso: esito.avviso,
+      versioneApp: app.getVersion(),
+    };
   } catch (errore) {
     // percorso non raggiungibile (unità scollegata, permessi...): si ripiega su userData
     if (config.percorsoFile && !(await cartellaScrivibile(config.percorsoFile))) {
@@ -102,6 +107,7 @@ async function caricaDaDisco(): Promise<InfoCaricamento> {
     return {
       archivio: esito.archivio,
       percorso: percorsoFile,
+      versioneApp: app.getVersion(),
       avviso: [avvisoPercorso, esito.avviso].filter(Boolean).join(' '),
     };
   }

@@ -20,7 +20,7 @@ const VALUTE: { valore: Valuta; etichetta: string }[] = [
 type Messaggio = { tipo: 'ok' | 'errore'; testo: string } | null;
 
 export function Impostazioni() {
-  const { archivio, percorso, api, aggiorna, sostituisci } = useArchivio();
+  const { archivio, percorso, versioneApp, api, aggiorna, sostituisci } = useArchivio();
   const id = useId();
   const [messaggio, setMessaggio] = useState<Messaggio>(null);
   const [occupato, setOccupato] = useState(false);
@@ -183,6 +183,13 @@ export function Impostazioni() {
         <p className="text-sm text-slate-600 dark:text-slate-300">
           Anteprima: <strong>{formatValuta(1234567.89, archivio.preferenze.valuta)}</strong>{' '}
           (separatore delle migliaia “.”, decimali “,”).
+        </p>
+      </section>
+
+      <section className="card space-y-1">
+        <h3 className="font-medium">Informazioni</h3>
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          Personale Finance · versione <strong>{versioneApp}</strong>
         </p>
       </section>
     </div>

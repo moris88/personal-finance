@@ -2,6 +2,7 @@ import { creaArchivioVuoto, deserializzaArchivio, serializzaArchivio } from '@/d
 import type { ApiPersonaleFinance } from '@/shared/ipc';
 
 const CHIAVE = 'personale-finance:archivio';
+const PERCORSO_BROWSER = 'Archivio del browser (localStorage)';
 const SOLO_DESKTOP = 'Funzione disponibile solo nell’app desktop.';
 
 /** Fallback per sviluppo nel browser (senza Electron): i dati restano nel localStorage. */
@@ -12,13 +13,14 @@ const apiBrowser: ApiPersonaleFinance = {
       const testo = localStorage.getItem(CHIAVE);
       if (testo) {
         const esito = deserializzaArchivio(testo);
-        if (esito.ok)
-          return { archivio: esito.archivio, percorso: 'Archivio del browser (localStorage)' };
+        if (esito.ok) {
+          return { archivio: esito.archivio, percorso: PERCORSO_BROWSER, versioneApp: 'sviluppo' };
+        }
       }
     } catch {
       // localStorage non disponibile
     }
-    return { archivio: creaArchivioVuoto(), percorso: 'Archivio del browser (localStorage)' };
+    return { archivio: creaArchivioVuoto(), percorso: PERCORSO_BROWSER, versioneApp: 'sviluppo' };
   },
   async salva(archivio) {
     try {

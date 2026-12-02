@@ -4,7 +4,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "Applicazione desktop per la gestione delle finanze personali",
-  "author": "Maurizio",
+  "author": {
+    "name": "Maurizio Tolomeo",
+    "email": "maurizio.tolomeo@outlook.it",
+    "url": "https://mauriziotolomeo.it"
+  },
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {
@@ -41,19 +45,19 @@
       "category": "public.app-category.finance"
     },
     "linux": {
-      "target": "AppImage",
-      "category": "Office"
-    }
+      "target": [
+        "AppImage",
+        "deb",
+        "zip"
+      ],
+      "category": "Office",
+      "maintainer": "Maurizio <maurizio@example.com>"
+    },
+    "artifactName": "personale-finance-${version}-${os}-${arch}.${ext}"
   },
   "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": ">=20"
-  },
-  "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "recharts": "^3.11.3",
-    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
@@ -68,10 +72,14 @@
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
-    "wait-on": "^9.5.1"
+    "wait-on": "^9.5.1",
+    "zod": "^4.6.7"
   }
 }

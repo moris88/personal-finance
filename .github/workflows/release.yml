@@ -1,0 +1,76 @@
+name: Release
+
+# Alla pubblicazione di una release GitHub (es. tag v1.2.0) compila l'app e carica tra gli asset:
+#  - Windows: zip (app portabile)
+#  - Linux:   zip, AppImage e deb
+# Il tag diventa la versione dell'app (mostrata in Impostazioni > Informazioni).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag della release esistente (es. v1.2.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win zip
+            files: release/*.zip
+          - os: ubuntu-latest
+            target: --linux zip AppImage deb
+            files: release/*.zip release/*.AppImage release/*.deb
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Verifica il formato del tag
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Il tag '$TAG' non è una versione valida (atteso es. v1.2.0)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      # la versione di pnpm è quella del campo "packageManager" di package.json
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Imposta versione (dal tag) e homepage (dal repository)
+        shell: bash
+        run: |
+          VERSIONE="${TAG#v}"
+          npm pkg set version="$VERSIONE"
+          # il pacchetto .deb richiede una homepage
+          npm pkg set homepage="${{ github.server_url }}/${{ github.repository }}"
+          echo "Versione app: $VERSIONE"
+
+      - name: Test
+        run: pnpm test
+
+      - run: pnpm build
+
+      - run: pnpm exec electron-builder ${{ matrix.target }} --x64 --publish never
+
+      - name: Carica i pacchetti nella release
+        shell: bash
+        run: gh release upload "$TAG" ${{ matrix.files }} --clobber
